@@ -11,6 +11,7 @@ Follow these instructions to download all the required materials, build a gem5 b
 Get and run the clone.sh script to clone both gem5 and arm-gem5-rsk repositories
 
 $ wget https://raw.githubusercontent.com/arm-university/arm-gem5-rsk/master/clone.sh
+
 $ bash clone.sh
 
 ### Build gem5
@@ -18,7 +19,8 @@ $ bash clone.sh
 #### Build gem5 binaries for Arm
 
 $ cd gem5
-$ scons build/ARM/gem5.opt -j4 # parallel build
+
+$ scons build/ARM/gem5.opt -j4 _# parallel build_
 
 ## Simulate Arm in gem5
 
@@ -26,7 +28,7 @@ $ scons build/ARM/gem5.opt -j4 # parallel build
 
 #### Run simple SE:
 
-$ ./build/ARM/gem5.opt configs/example/arm/starter_se.py --cpu="minor" "tests/test-progs/hello/bin/arm/linux/hello" # Hello world!
+$ ./build/ARM/gem5.opt configs/example/arm/starter_se.py --cpu="minor" "tests/test-progs/hello/bin/arm/linux/hello" _# Hello world!_
 
 #### Run multicore SE:
 
@@ -41,11 +43,17 @@ Get an Arm full system disk image from the gem5 downloads page, and set $M5_PATH
 Note: the download URLs and filenames below are examples, and may change as new binaries are released by the gem5 project. Please also use a suitable $M5_PATH of your choice.
 
 $ export M5_PATH="${PWD}/../m5_binaries"
+
 $ mkdir -p "${M5_PATH}"
+
 $ wget -P "${M5_PATH}" http://dist.gem5.org/dist/v21-2/arm/aarch-system-20210904.tar.bz2
+
 $ tar -xjf "${M5_PATH}/aarch-system-20210904.tar.bz2" -C "${M5_PATH}"
+
 $ wget -P "${M5_PATH}/disks" http://dist.gem5.org/dist/v21-2/arm/disks/ubuntu-18.04-arm64-docker.img.bz2
+
 $ bunzip2 "${M5_PATH}/disks/ubuntu-18.04-arm64-docker.img.bz2"
+
 $ echo "export M5_PATH=${M5_PATH}" >> ~/.bashrc
 
 #### Run simple FS with disk image:
@@ -56,6 +64,7 @@ $ ./build/ARM/gem5.opt configs/example/arm/starter_fs.py --cpu="minor" --num-cor
 #### Create a checkpoint after boot:
 
 $ telnet localhost 3456
+
 $ m5 checkpoint
 
 Note: 3456 is the default port number used by the gem5 simulator. If this does not work, the correct port number can be found in the gem5 output:
@@ -82,18 +91,27 @@ $ svn export https://github.com/llvm/llvm-test-suite/tags/llvmorg-3.9.0/SingleSo
 
 Note: The command above uses Subversion's export feature to export a single sub-directory of the LLVM Test Suite Git repository. It is also possible to clone the whole Git repository using git, or to download an archive of the the whole Git repository directly from GitHub.
 
-$ # Clone using Git
+$ _# Clone using Git_
+
 $ git clone https://github.com/llvm/llvm-test-suite.git se-benchmarks
+
 $ cd se-benchmarks
+
 $ git checkout -b llvmorg-3.9.0 tags/llvmorg-3.9.0
+
 $ cd SingleSource/Benchmarks/Stanford
+
 $
 
 
-$ # Download an archive directly from GitHub
+$ _# Download an archive directly from GitHub_
+
 $ wget https://github.com/llvm/llvm-test-suite/archive/refs/tags/llvmorg-3.9.0.zip
+
 $ unzip -qj llvmorg-3.9.0.zip llvm-test-suite-llvmorg-3.9.0/SingleSource/Benchmarks/Stanford/* -d se-benchmarks
+
 $ cd se-benchmarks
+
 $
 
 #### Install the Arm cross compiler toolchain:
@@ -105,11 +123,17 @@ $ sudo apt-get install gcc-aarch64-linux-gnu
 Note: replace indentation whitespaces with tabs in your Makefile
 
 SRCS = $(wildcard *.c)
+
 PROGS = $(patsubst %.c,%,$(SRCS))
+
 all: $(PROGS)
+
 %: %.c
+
       aarch64-linux-gnu-gcc --static $< -o $@
+
 clean:
+
       rm -f $(PROGS)
 
 ### Run LLVM test-suite
@@ -132,14 +156,19 @@ To compare the benchmarks, we first need to create a simple configuration file a
 Step1: create a .ini under the se_results directory (where the results of SE runs are stored), e.g. exe_time.ini looks like this:
 
 [Benchmarks]
+
 Bubblesort
+
 IntMM
+
 Oscar
 
 [Parameters]
+
 simSeconds
 
 [Output]
+
 res_exe_time.txt
 
 #### Step2: run the read_results.sh bash script from the se_results directory and pass the sample exe_time.ini file as a parameter:
@@ -159,8 +188,8 @@ $ tar -xvzf parsec-3.0.tar.gz
 
 We describe two ways to compile PARSEC benchmarks for Arm:
 
-Cross-compiling on an x86 machine
-Compiling on QEMU
+- Cross-compiling on an x86 machine
+- Compiling on QEMU
 
 The common steps apply to both approaches.
 
@@ -171,18 +200,24 @@ The common steps apply to both approaches.
 $ patch -p1 < ../arm-gem5-rsk/parsec_patches/static-patch.diff
 
 
-
 Step2: replace config.guess and config.sub:
 
 Note: set path to /parsec_dir/ and /absolute_path_to_tmp/
 
 $ mkdir tmp; cd tmp # make a tmp dir outside the parsec dir
+
 $ wget -O config.guess 'http://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.guess;hb=HEAD'
+
 $ wget -O config.sub 'http://git.savannah.gnu.org/gitweb/?p=config.git;a=blob_plain;f=config.sub;hb=HEAD'
+
 $ cd /parsec_dir/ # cd to the parsec dir
+
 $ find . -name "config.guess" -type f -print -execdir cp {} config.guess_old \;
+
 $ find . -name "config.guess" -type f -print -execdir cp /absolute_path_to_tmp/config.guess {} \;
+
 $ find . -name "config.sub" -type f -print -execdir cp {} config.sub_old \;
+
 $ find . -name "config.sub" -type f -print -execdir cp /absolute_path_to_tmp/config.sub {} \;
 
 ### Cross-Compile PARSEC on x86
@@ -202,7 +237,7 @@ $ patch -p1 < ../arm-gem5-rsk/parsec_patches/xcompile-patch.diff
 
 Note: set <pkgname>
 
-$ export PARSECPLAT="aarch64-linux" # set the platform
+$ export PARSECPLAT="aarch64-linux" _# set the platform_
 $ source ./env.sh
 $ parsecmgmt -a build -c gcc-hooks -p <pkgname>
 
@@ -219,14 +254,19 @@ $ sudo apt-get install libglib2.0-dev libpixman-1-dev libfdt-dev libcap-dev liba
 #### Clone and make QEMU:
 
 $ git clone git://git.qemu.org/qemu.git qemu
+
 $ cd qemu
+
 $ ./configure --target-list=aarch64-softmmu --enable-virtfs
+
 $ make
 
 #### Get the Arm AArch64 kernel and disk image for QEMU:
 
 $ wget http://releases.linaro.org/archive/15.06/openembedded/aarch64/Image
+
 $ wget http://releases.linaro.org/archive/15.06/openembedded/aarch64/vexpress64-openembedded_lamp-armv8-gcc-4.9_20150620-722.img.gz
+
 $ gzip -dc vexpress64-openembedded_lamp-armv8-gcc-4.9_20150620-722.img.gz > vexpress_arm64.img
 
 #### Start QEMU:
@@ -244,8 +284,11 @@ $ mount -t 9p -o trans=virtio r /mnt
 Note: set <pkgname>
 
 $ cd /mnt # cd to the mounted PARSEC directory
+
 $ source ./env.sh
+
 $ parsecmgmt -a build -c gcc-hooks -p <pkgname>
+
 $ poweroff # quit QEMU
 
 ### Run PARSEC
@@ -256,7 +299,9 @@ To run PARSEC benchmarks on Arm, we need to enlarge the disk image and copy the 
 #### Expand and resize the disk image:
 
 $ cp ubuntu-18.04-arm64-docker.img expanded-ubuntu-18.04-arm64-docker.img
+
 $ dd if=/dev/zero bs=1G count=20 >> ./expanded-ubuntu-18.04-arm64-docker.img # add 20G zeros
+
 $ sudo parted expanded-ubuntu-18.04-arm64-docker.img resizepart 1 100% # grow partition 1
 
 #### Mount the expanded disk image, resize the filesystem, and copy PARSEC to it:
@@ -266,14 +311,21 @@ $ sudo parted expanded-ubuntu-18.04-arm64-docker.img resizepart 1 100% # grow pa
 #### Run fdisk to find the start offset (in sectors) and the sector size (in bytes) of the partition.
 
 $ fdisk -l expanded-ubuntu-18.04-arm64-docker.img
+
 Disk expanded-ubuntu-18.04-arm64-docker.img: 21.9 GiB, 23474836480 bytes, 45849290 sectors
+
 Units: sectors of 1 * 512 = 512 bytes
+
 Sector size (logical/physical): 512 bytes / 512 bytes
+
 I/O size (minimum/optimal): 512 bytes / 512 bytes
+
 Disklabel type: dos
+
 Disk identifier: 0x93d4895b
 
 Device                                  Boot Start      End  Sectors  Size Id Type
+
 expanded-ubuntu-18.04-arm64-docker.img1        128 45849289 45849162 21.9G 83 Linux
 
 #### In this example  the start offset (in sectors) is 128 and the sector size (in bytes) is 512, giving a start offset of 128x512=65536 bytes.
@@ -283,12 +335,19 @@ expanded-ubuntu-18.04-arm64-docker.img1        128 45849289 45849162 21.9G 83 Li
 Note: set /path_to_compiled_parsec-3.0_dir/, and change 32256 to the offset in bytes calculted above
 
 $ mkdir disk_mnt
+
 $ sudo mount -o loop,offset=65536 expanded-ubuntu-18.04-arm64-docker.img disk_mnt
+
 $ df # find /dev/loopX for disk_mnt
+
 $ sudo resize2fs /dev/loopX # resize filesystem
+
 $ df # check that the Available space for disk_mnt is increased
+
 $ sudo cp -r /path_to_compiled_parsec-3.0_dir/ disk_mnt/root # copy the compiled parsec-3.0 to the image
+
 $ sudo ls disk_mnt/root # check the parsec-3.0 contents
+
 $ sudo umount disk_mnt
 
 ### Run PARSEC on HPI
@@ -298,6 +357,7 @@ We only show how to run PARSEC on the HPI model. Reading results from stats.txt 
 #### Generate benchmark runscripts
 
 $ cd arm-gem5-rsk/parsec_rcs
+
 $ bash gen_rcs.sh -p <pkgname> -i <simsmall/simmedium/simlarge> -n <nth>
 
 #### Run starter_fs using the expanded image and benchmark runscript
